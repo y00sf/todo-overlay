@@ -1,0 +1,13 @@
+# Built app (download it from Releases, or run build.ps1)
+*.exe
+*.pdb
+
+# Personal data and local diagnostics: never commit these
+.diag/
+data/
+tasks.txt*
+settings.txt*
+words.lex
+*.log
+*.log.old
+*.tmp

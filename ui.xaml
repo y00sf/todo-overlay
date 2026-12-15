@@ -1,0 +1,478 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="To-Do" Width="320" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+  <Window.Resources>
+    <SolidColorBrush x:Key="Panel"  Color="#1C1D21"/>
+    <SolidColorBrush x:Key="Line"   Color="#2C2E34"/>
+    <SolidColorBrush x:Key="Field"  Color="#25272C"/>
+    <SolidColorBrush x:Key="Hover"  Color="#24262B"/>
+    <SolidColorBrush x:Key="Drag"   Color="#2C2F36"/>
+    <SolidColorBrush x:Key="Text"   Color="#ECEDEF"/>
+    <SolidColorBrush x:Key="Muted"  Color="#8A8D96"/>
+    <SolidColorBrush x:Key="Faint"  Color="#666A74"/>
+    <SolidColorBrush x:Key="Accent" Color="#5B9BF8"/>
+    <SolidColorBrush x:Key="Hold"   Color="#E2B45C"/>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- Small square icon button (settings, fold, close, delete) -->
+    <Style x:Key="IconButton" TargetType="Button">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bg" Background="Transparent" CornerRadius="6">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="#2E3036"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="#373A41"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="#F07178"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="HoldButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Hold}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Text-only button ("Clear done") -->
+    <Style x:Key="LinkButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bg" Background="Transparent" CornerRadius="6" Padding="8,4">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="#2A2D33"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Round check circle -->
+    <Style x:Key="RoundCheck" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Width="18" Height="18" Background="Transparent">
+              <Ellipse x:Name="ring" Stroke="#5A5E68" StrokeThickness="1.5"/>
+              <Ellipse x:Name="fill" Fill="{DynamicResource Accent}" Opacity="0"/>
+              <TextBlock x:Name="mark" Text="&#xE73E;" FontFamily="{StaticResource Icons}" FontSize="10"
+                         Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ring" Property="Stroke" Value="{DynamicResource Accent}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="ring" Property="Stroke" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="fill" Property="Opacity" Value="1"/>
+                <Setter TargetName="mark" Property="Opacity" Value="1"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- On/off switch for settings -->
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="track" Width="34" Height="18" CornerRadius="9" Background="#3A3D44">
+              <Ellipse x:Name="knob" Width="12" Height="12" Fill="#C9CBD1" HorizontalAlignment="Left" Margin="3,0"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="knob" Property="Fill" Value="White"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Color circle in settings: a ring shows the one you picked -->
+    <Style x:Key="Swatch" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Width="24" Height="24" Background="Transparent">
+              <Ellipse x:Name="ring" Stroke="{StaticResource Text}" StrokeThickness="2" Opacity="0"/>
+              <Ellipse Width="16" Height="16" Fill="{TemplateBinding Background}"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ring" Property="Opacity" Value="0.35"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="ring" Property="Opacity" Value="1"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Thin slider -->
+    <Style x:Key="SliderFill" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Grid Background="Transparent">
+              <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" VerticalAlignment="Center"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="ThinSlider" TargetType="Slider">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsMoveToPointEnabled" Value="True"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Height="20" Background="Transparent">
+              <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderFill}" Background="{DynamicResource Accent}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderFill}" Background="#3A3D44"/>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Width="14" Height="14">
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Ellipse Fill="#ECEDEF"/>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Text box shown when you double-click a task to edit it -->
+    <Style x:Key="InlineEdit" TargetType="TextBox">
+      <Setter Property="Background" Value="{StaticResource Field}"/>
+      <Setter Property="Foreground" Value="{StaticResource Text}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="MaxLength" Value="300"/>
+      <Setter Property="Padding" Value="4,3"/>
+      <Setter Property="Margin" Value="-6,-3,0,-3"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Count pill ("3 left") -->
+    <Style x:Key="Pill" TargetType="Border">
+      <Setter Property="Padding" Value="7,1,7,2"/>
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="Background" Value="#2A2D33"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="PillText" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    </Style>
+
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+    </Style>
+
+    <!-- Thin scrollbar -->
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="6"/>
+      <Setter Property="MinWidth" Value="6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="#3A3D44" CornerRadius="3"/>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Right-click menu on the text boxes (spelling fixes, cut/copy/paste) -->
+    <Style x:Key="DarkMenu" TargetType="ContextMenu">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="HasDropShadow" Value="False"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="#222328" BorderBrush="#33363D" BorderThickness="1" CornerRadius="6"
+                    Padding="4" MinWidth="170">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="DarkMenuItem" TargetType="MenuItem">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="Foreground" Value="{StaticResource Text}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="bg" Background="Transparent" CornerRadius="4" Padding="10,6">
+              <ContentPresenter ContentSource="Header" RecognizesAccessKey="False"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="#2E3036"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MenuLine" TargetType="Separator">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Separator">
+            <Border Height="1" Background="{StaticResource Line}" Margin="6,4"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ToolTip">
+      <Setter Property="Background" Value="#2A2D33"/>
+      <Setter Property="Foreground" Value="#ECEDEF"/>
+      <Setter Property="BorderBrush" Value="#3A3D44"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+  </Window.Resources>
+
+  <Border Margin="14" CornerRadius="12" Background="{StaticResource Panel}"
+          BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="20" ShadowDepth="3" Direction="270" Opacity="0.35" Color="Black"/>
+    </Border.Effect>
+
+    <StackPanel>
+      <!-- Header: drag to move, double-click to fold -->
+      <Grid x:Name="Header" Height="44" Background="Transparent" Margin="14,0,8,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Title (open, or folded with nothing left) -->
+        <StackPanel x:Name="TitleRow" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="To-Do" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+          <Border Style="{StaticResource Pill}" Margin="8,0,0,0">
+            <TextBlock x:Name="CountText" Style="{StaticResource PillText}" Text="0 left"/>
+          </Border>
+        </StackPanel>
+
+        <!-- Next task (folded) -->
+        <Grid x:Name="NextRow" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <CheckBox x:Name="NextCheck" Style="{StaticResource RoundCheck}" VerticalAlignment="Center"
+                    Margin="0,0,10,0" ToolTip="Mark done"/>
+          <TextBlock x:Name="NextText" Grid.Column="1" Foreground="{StaticResource Text}"
+                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          <Border Grid.Column="2" Style="{StaticResource Pill}" Margin="8,0,0,0">
+            <TextBlock x:Name="NextCount" Style="{StaticResource PillText}"/>
+          </Border>
+        </Grid>
+
+        <Button x:Name="SettingsButton" Grid.Column="1" Style="{StaticResource IconButton}"   Content="&#xE712;" ToolTip="Settings"/>
+        <Button x:Name="FoldButton"     Grid.Column="2" Style="{StaticResource IconButton}"   Content="&#xE70E;" ToolTip="Fold"/>
+        <Button x:Name="CloseButton"    Grid.Column="3" Style="{StaticResource DangerButton}" Content="&#xE711;" ToolTip="Close"/>
+
+        <!-- Settings menu -->
+        <Popup x:Name="SettingsPopup" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+               Placement="Bottom" HorizontalOffset="32" VerticalOffset="-4">
+          <Border Margin="8" Width="230" CornerRadius="10" Background="#222328"
+                  BorderBrush="#33363D" BorderThickness="1" Padding="14,12">
+            <Border.Effect>
+              <DropShadowEffect BlurRadius="16" ShadowDepth="2" Direction="270" Opacity="0.4" Color="Black"/>
+            </Border.Effect>
+            <StackPanel>
+              <Grid>
+                <StackPanel Margin="0,0,44,0">
+                  <TextBlock Text="Auto-fold" Foreground="{StaticResource Text}"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Opens on hover, folds when you leave"/>
+                </StackPanel>
+                <CheckBox x:Name="AutoFoldSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+
+              <Grid Margin="0,12,0,0">
+                <StackPanel Margin="0,0,44,0">
+                  <TextBlock Text="Start with Windows" Foreground="{StaticResource Text}"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Opens when you sign in"/>
+                </StackPanel>
+                <CheckBox x:Name="StartupSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+
+              <Grid Margin="0,12,0,0">
+                <StackPanel Margin="0,0,44,0">
+                  <TextBlock Text="Spell check" Foreground="{StaticResource Text}"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="Press Tab to fix all typos"/>
+                </StackPanel>
+                <CheckBox x:Name="SpellSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+
+              <Grid Margin="0,14,0,0">
+                <TextBlock Text="Opacity" Foreground="{StaticResource Text}"/>
+                <TextBlock x:Name="OpacityText" Text="100%" FontSize="12" Foreground="{StaticResource Muted}" HorizontalAlignment="Right"/>
+              </Grid>
+              <Slider x:Name="OpacitySlider" Style="{StaticResource ThinSlider}" Minimum="0.3" Maximum="1" Value="1" Margin="0,4,0,0"/>
+              <TextBlock Style="{StaticResource Hint}" Text="Used when your mouse is away"/>
+
+              <TextBlock Text="Color" Foreground="{StaticResource Text}" Margin="0,14,0,0"/>
+              <WrapPanel x:Name="ColorRow" Margin="-2,6,0,0"/>
+
+              <Border Height="1" Background="{StaticResource Line}" Margin="0,12"/>
+
+              <Grid>
+                <TextBlock Text="Fold / unfold" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                <Border HorizontalAlignment="Right" Background="#2E3036" CornerRadius="4" Padding="6,1,6,2">
+                  <TextBlock x:Name="HotkeyText" Text="Ctrl + Alt + T" FontSize="11" Foreground="{StaticResource Text}"/>
+                </Border>
+              </Grid>
+              <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                         Text="Double-click a task to edit it. Drag a task to move it. Press pause on a task to put it on hold. Right-click a typo to pick a fix."/>
+            </StackPanel>
+          </Border>
+        </Popup>
+      </Grid>
+
+      <!-- Body: hidden when folded -->
+      <StackPanel x:Name="Body">
+        <Border Height="1" Background="{StaticResource Line}"/>
+
+        <Border Margin="10,10,10,6" CornerRadius="8" Background="{StaticResource Field}" Padding="10,0">
+          <Grid Height="34">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" FontSize="12"
+                       Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBlock x:Name="Placeholder" Grid.Column="1" Text="Add a task" Foreground="{StaticResource Faint}"
+                       VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False"/>
+            <TextBox x:Name="Input" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0"
+                     Foreground="{StaticResource Text}" CaretBrush="{StaticResource Text}"
+                     SelectionBrush="{DynamicResource Accent}" VerticalContentAlignment="Center" MaxLength="300"/>
+          </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="Scroller" MaxHeight="360" Margin="0,0,4,0"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="List" Margin="6,0,4,6" Background="Transparent"/>
+        </ScrollViewer>
+
+        <TextBlock x:Name="EmptyText" Text="Nothing to do. Add a task above." Foreground="{StaticResource Faint}"
+                   HorizontalAlignment="Center" Margin="0,8,0,18"/>
+
+        <Grid x:Name="Footer" Margin="14,0,8,8">
+          <TextBlock x:Name="DoneText" FontSize="12" Foreground="{StaticResource Faint}" VerticalAlignment="Center"/>
+          <Button x:Name="ClearButton" Style="{StaticResource LinkButton}" Content="Clear done" HorizontalAlignment="Right"/>
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
